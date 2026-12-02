@@ -171,7 +171,15 @@ class Espada {
 	static public function NoAccess(string $message = ''): void {
 		self::Deinitialize();
 
-		header('HTTP/1.0 401 Unauthorized');
+		header('HTTP/1.1 401 Unauthorized');
+		echo $message;
+		exit();
+	}
+
+    static public function Forbidden(string $message = ''): void {
+		self::Deinitialize();
+
+		header('HTTP/1.1 403 Forbidden');
 		echo $message;
 		exit();
 	}
@@ -179,7 +187,7 @@ class Espada {
 	static public function NotFound(string $message = ''): void {
 		self::Deinitialize();
 
-		header('HTTP/1.0 404 Not Found');
+		header('HTTP/1.1 404 Not Found');
 		echo $message;
 		exit();
 	}
@@ -190,6 +198,18 @@ class Espada {
 		header('Location: ' . $uri, TRUE, $httpResponseCode);
 		exit();
 	}
+
+    static public function TooManyRequests(string $message = '', 
+            int|null $retryAfter = null): void {
+        self::Deinitialize();
+
+        header('HTTP/1.1 429 Too Many Requests');
+        if ($retryAfter !== null)
+            header('Retry-After: ' . $retryAfter);
+        echo $message;
+
+		exit();
+    }
 
 	// static private function GetPageFilePath($page_path) {
 	// 	$page_path_array = explode(':', $page_path);
